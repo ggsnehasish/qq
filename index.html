@@ -1,0 +1,555 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090a0d">
+<title>Life Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root{
+--bg:#08090c;--card:#15171d;--line:#30333b;
+--ink:#f7f7f8;--muted:#a1a3aa;--white:#fff;
+}
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;color:var(--ink);
+font-family:'DM Sans',sans-serif;
+background:radial-gradient(ellipse at 80% 0%,#353740,transparent 35%),linear-gradient(145deg,#17191f,#050609);
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.app{max-width:1200px;margin:auto;padding:25px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px}
+.brand{display:flex;align-items:center;gap:12px}
+.brandmark{width:43px;height:43px;border-radius:15px;background:#343740;display:grid;place-items:center;font-size:23px}
+.brandname{font:600 22px 'Playfair Display'}
+.brandtag{font-size:10px;color:var(--muted);letter-spacing:2px}
+.btn{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(135deg,#fff,#c9cbd0);color:#111;font-weight:700}
+.btn.light{background:#202228;color:#fff;border:1px solid #444}
+.btn.small{padding:9px 12px;font-size:12px}
+.card{background:linear-gradient(145deg,#202228,#111318);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 55px #0005}
+h1,h2,h3,p{margin-top:0}
+h1,h2,h3{font-family:'Playfair Display',serif}
+.muted{color:var(--muted);font-size:13px}
+.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#d5d6da;font-weight:700}
+input{background:#0c0e12;border:1px solid #383b43;border-radius:12px;padding:13px;color:white;outline:none}
+input:focus{border-color:#ddd}
+input::placeholder{color:#888}
+.welcome{min-height:75vh;display:grid;place-items:center}
+.welcome-card{width:min(720px,100%);display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.welcome-copy{padding:40px}
+.welcome-copy h1{font-size:42px;line-height:1.15}
+.welcome-copy p{color:var(--muted);line-height:1.8;font-size:13px}
+.welcome-copy input{width:100%;margin:12px 0}
+.welcome-copy .btn{width:100%}
+.welcome-art{display:grid;place-items:center;background:radial-gradient(circle,#454852,#17191f 65%,#090a0d);font-size:100px}
+.login-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 80% 10%,#363943,transparent 35%),linear-gradient(145deg,#24262c,#050609)}
+.login-card{width:min(420px,100%);text-align:center;padding:38px;border:1px solid #41444c;border-radius:26px;background:linear-gradient(145deg,#202228,#101116);box-shadow:0 25px 70px #0009}
+.login-icon{font-size:35px;margin-bottom:15px}
+.login-card h1{font-size:30px}
+.login-card p{color:var(--muted);font-size:13px;line-height:1.7}
+.login-card input{width:100%;margin:14px 0;text-align:center;letter-spacing:3px}
+.login-card button{width:100%}
+.login-error{min-height:20px;color:#ff9292;font-size:12px;margin-top:12px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:20px 0}
+.heading h1{font-size:35px;margin:8px 0}
+.builder-layout{display:grid;grid-template-columns:1fr 260px;gap:17px}
+.builder-main{display:grid;gap:14px}
+.day-head{display:flex;justify-content:space-between;margin-bottom:15px;font-weight:700}
+.day-sub{font-size:11px;color:var(--muted);font-weight:400}
+.slot-rows{display:grid;gap:9px}
+.slot-row{display:grid;grid-template-columns:1fr 1fr 1.4fr 35px;gap:8px;margin-bottom:8px}
+.slot-row input{width:100%;min-width:0;padding:10px;font-size:12px}
+.remove{border:0;border-radius:10px;background:#39282e;color:#fff;font-size:18px}
+.add{margin-top:8px;padding:9px 13px;background:#292c33;color:#fff;border:1px dashed #777;border-radius:10px}
+.builder-side{display:grid;gap:14px;align-content:start}
+.mini-days{display:flex;gap:5px;margin-top:20px}
+.mini-days span{flex:1;text-align:center;background:#30333b;border-radius:8px;padding:9px 2px;font-size:9px}
+.footer{display:flex;justify-content:space-between;margin-top:20px}
+.dashboard-grid{display:grid;grid-template-columns:1.5fr .8fr;gap:17px}
+.column{display:grid;gap:16px;align-content:start}
+.progress-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.progress-card{background:#292c33;padding:17px;border-radius:16px;display:flex;align-items:center;gap:12px}
+.ring{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(#fff var(--progress,0%),#484b54 0);position:relative}
+.ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#202228}
+.ring strong{position:relative;font-size:16px}
+.progress-copy span,.progress-copy small{display:block;color:var(--muted);font-size:10px}
+.progress-copy b{display:block;font-size:20px;margin:4px 0}
+.week-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.week-day{background:#17191f;border:1px solid #383b43;border-radius:12px;color:white;padding:12px 3px}
+.week-day b,.week-day span{display:block}
+.week-day span{font-size:11px;color:var(--muted);margin-top:5px}
+.week-day.active{background:#343740;border-color:#aaa}
+.week-day i{display:block;width:6px;height:6px;background:#fff;border-radius:50%;margin:8px auto 0}
+.task-list{display:grid;gap:9px}
+.task{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #383b43;background:#17191f;border-radius:13px}
+.task input{accent-color:white;width:18px;height:18px}
+.task-info{flex:1}
+.task-info b{display:block;font-size:12px}
+.task-info small{color:var(--muted);font-size:10px}
+.task.done{background:#202a23}
+.task.done b{text-decoration:line-through;color:#aaa}
+.task-tag{font-size:9px;color:#ddd}
+.date-controls{display:flex;align-items:center;gap:8px}
+.date-controls button{background:#292c33;color:white;border:1px solid #444;border-radius:8px;padding:5px 10px}
+.date-controls strong{font-size:11px}
+.summary-line{display:flex;justify-content:space-between;font-size:12px;margin:13px 0}
+.bar{height:7px;border-radius:20px;background:#393c44;overflow:hidden}
+.bar i{display:block;height:100%;background:white;width:0}
+.settings-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin:15px 0}
+.settings-row button{background:none;border:0;color:#ddd}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:white;color:#111;padding:12px 20px;border-radius:25px;font-size:12px;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:800px){
+.builder-layout,.dashboard-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+.app{padding:15px}
+.welcome-card{grid-template-columns:1fr}
+.welcome-art{min-height:150px;grid-row:1}
+.welcome-copy{padding:25px}
+.welcome-copy h1{font-size:34px}
+.slot-row{grid-template-columns:1fr 1fr 35px}
+.slot-row .activity{grid-column:1/3;grid-row:2}
+.slot-row .remove{grid-column:3;grid-row:1}
+.progress-cards{grid-template-columns:1fr}
+.heading{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD LOGIN -->
+<section id="loginScreen" class="login-screen">
+ <div class="login-card">
+  <div class="login-icon">🔒</div>
+  <h1>Welcome Back</h1>
+  <p>Enter your access password to open Life Tracker.</p>
+  <input type="password" id="adminPassword" placeholder="Enter password" autocomplete="off">
+  <button class="btn" id="loginButton">Unlock Life Tracker →</button>
+  <div class="login-error" id="loginError"></div>
+ </div>
+</section>
+
+<div class="app">
+<header class="topbar">
+ <div class="brand">
+  <div class="brandmark">✿</div>
+  <div><div class="brandname">Life Tracker</div><div class="brandtag">YOUR LIFE, IN RHYTHM</div></div>
+ </div>
+ <div>
+  <span id="userChip" class="muted"></span>
+  <button class="btn light small hidden" id="editRoutineBtn">Edit routine</button>
+ </div>
+</header>
+
+<!-- WELCOME -->
+<section id="welcomeScreen" class="welcome hidden">
+ <div class="welcome-card card" style="padding:0">
+  <div class="welcome-copy">
+   <div class="eyebrow">A softer way to stay consistent</div>
+   <h1>Make space for your little wins.</h1>
+   <p>Your goals deserve a routine that feels like yours. Let's set up your week.</p>
+   <label class="muted">WHAT SHOULD WE CALL YOU?</label>
+   <input id="userName" maxlength="32" placeholder="Your name">
+   <button class="btn" id="beginBtn">Create my space →</button>
+  </div>
+  <div class="welcome-art">🌷</div>
+ </div>
+</section>
+
+<!-- ROUTINE BUILDER -->
+<section id="builderScreen" class="hidden">
+ <div class="heading">
+  <div><div class="eyebrow">Step 02 · Build your week</div><h1>What does your week look like?</h1><p class="muted">Add activities from Monday to Saturday.</p></div>
+ </div>
+ <div class="builder-layout">
+  <div class="builder-main" id="dayBuilder"></div>
+  <aside class="builder-side">
+   <div class="card">
+    <h3>Your week, your way</h3>
+    <p class="muted">Build a routine that fits your real life. Add as many time slots as you need.</p>
+    <div class="mini-days"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span></div>
+    <p class="muted">Sunday is your flexible rest day.</p>
+   </div>
+   <div class="card"><b>✦ A gentle reminder</b><p class="muted">Consistency is better than perfection.</p></div>
+  </aside>
+ </div>
+ <div class="footer">
+  <button class="btn light" id="builderBack">← Back</button>
+  <button class="btn" id="saveRoutine">Save my weekly routine →</button>
+ </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboardScreen" class="hidden">
+ <div class="heading">
+  <div><div class="eyebrow">Your personal dashboard</div><h1 id="helloTitle">Hey there!</h1><p class="muted">Every checked box is a little promise kept.</p></div>
+  <span id="todayLabel" class="muted"></span>
+ </div>
+ <div class="dashboard-grid">
+  <div class="column">
+   <section class="card">
+    <h2>Your progress</h2>
+    <div class="progress-cards">
+     <div class="progress-card">
+      <div class="ring" id="weeklyRing"><strong id="weeklyPercent">0%</strong></div>
+      <div class="progress-copy"><span>This week</span><b id="weeklyCount">0 / 0</b><small>activities completed</small></div>
+     </div>
+     <div class="progress-card">
+      <div class="ring" id="monthlyRing"><strong id="monthlyPercent">0%</strong></div>
+      <div class="progress-copy"><span>This month</span><b id="monthlyCount">0 / 0</b><small>activities completed</small></div>
+     </div>
+    </div>
+   </section>
+   <section class="card">
+    <h2>Your weekly rhythm</h2>
+    <div class="week-strip" id="weekStrip"></div>
+   </section>
+   <section class="card">
+    <div class="panel-head" style="display:flex;justify-content:space-between;gap:10px">
+     <h2 id="taskHeading">Today's activities</h2>
+     <div class="date-controls">
+      <button id="prevDay">‹</button><strong id="taskDate"></strong><button id="nextDay">›</button>
+     </div>
+    </div>
+    <p class="muted">Tick an activity when you've completed it.</p>
+    <div class="task-list" id="taskList"></div>
+   </section>
+  </div>
+  <div class="column">
+   <section class="card">
+    <h2>Monthly overview</h2>
+    <p class="muted" id="monthName"></p>
+    <div class="summary-line"><span>Activities completed</span><b id="monthDoneText">0 / 0</b></div>
+    <div class="bar"><i id="monthBar"></i></div>
+    <div class="summary-line"><span>Days with completed tasks</span><b id="activeDays">0</b></div>
+    <div class="summary-line"><span>Weekly routine slots</span><b id="routineSlots">0</b></div>
+   </section>
+   <section class="card">
+    <h2>Little reminder 🌱</h2>
+    <p class="muted">“You don't have to bloom every day. Just keep showing up.”</p>
+   </section>
+   <section class="card">
+    <h2>Your space</h2>
+    <div class="settings-row"><span>Personalize your name</span><button id="changeName">Change</button></div>
+    <div class="settings-row"><span>Start over with a new routine</span><button id="resetRoutine">Reset routine</button></div>
+   </section>
+  </div>
+ </div>
+</section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* PASSWORD LOGIN */
+const ADMIN_PASSWORD="adminofweb";
+
+function unlockAdmin(){
+ const entered=$("adminPassword").value;
+ if(entered===ADMIN_PASSWORD){
+  $("loginScreen").classList.add("hidden");
+  $("adminPassword").value="";
+  $("loginError").textContent="";
+  initializeApp();
+ }else{
+  $("loginError").textContent="Access denied! Incorrect password.";
+  $("adminPassword").value="";
+  $("adminPassword").focus();
+ }
+}
+$("loginButton").addEventListener("click",unlockAdmin);
+$("adminPassword").addEventListener("keydown",e=>{
+ if(e.key==="Enter")unlockAdmin();
+});
+
+/* APP DATA */
+const dayNames=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const dayShort=["Mon","Tue","Wed","Thu","Fri","Sat"];
+const dayEmoji=["☀️","🌿","🌼","☁️","🌸","🌷"];
+const keyName="bloom_custom_name";
+const keyRoutine="bloom_custom_routine";
+const keyDone="bloom_custom_done";
+
+let userName=localStorage.getItem(keyName)||"";
+let routine=JSON.parse(localStorage.getItem(keyRoutine)||"null")||Object.fromEntries(dayNames.map(d=>[d,[]]));
+let completed=JSON.parse(localStorage.getItem(keyDone)||"{}");
+let selectedDate=new Date();
+selectedDate.setHours(0,0,0,0);
+let draft={};
+
+function saveAll(){
+ localStorage.setItem(keyName,userName);
+ localStorage.setItem(keyRoutine,JSON.stringify(routine));
+ localStorage.setItem(keyDone,JSON.stringify(completed));
+}
+function show(screen){
+ ["welcomeScreen","builderScreen","dashboardScreen"].forEach(id=>$(id).classList.toggle("hidden",id!==screen));
+ $("userChip").textContent=userName?"✿ "+userName:"";
+ $("editRoutineBtn").classList.toggle("hidden",screen!=="dashboardScreen");
+}
+function toast(msg){
+ $("toast").textContent=msg;
+ $("toast").classList.add("show");
+ setTimeout(()=>$("toast").classList.remove("show"),2100);
+}
+function escapeHtml(v){
+ return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function uid(){return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function mondayIndex(d){return (d.getDay()+6)%7}
+function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function weekStart(d){
+ const x=new Date(d);
+ x.setDate(x.getDate()-mondayIndex(x));
+ x.setHours(0,0,0,0);
+ return x;
+}
+function weekDates(d){
+ const start=weekStart(d);
+ return Array.from({length:6},(_,i)=>{
+  let x=new Date(start);
+  x.setDate(start.getDate()+i);
+  return x;
+ });
+}
+function dateLabel(d){
+ return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+}
+function timeLabel(t){
+ if(!t)return "";
+ let [h,m]=t.split(":").map(Number);
+ return `${h%12||12}:${String(m).padStart(2,"0")} ${h>=12?"PM":"AM"}`;
+}
+function initializeApp(){
+ if(userName&&Object.values(routine).some(a=>a.length)){
+  show("dashboardScreen");
+  renderDashboard();
+ }else{
+  $("userName").value=userName;
+  show("welcomeScreen");
+ }
+}
+
+/* ROUTINE BUILDER */
+function beginBuilder(){
+ draft=JSON.parse(JSON.stringify(routine));
+ renderBuilder();
+ show("builderScreen");
+}
+function slotMarkup(day,s){
+ return `<div class="slot-row" data-slot="${s.id}">
+ <input type="time" aria-label="Start time" value="${escapeHtml(s.start||"09:00")}" data-field="start">
+ <input type="time" aria-label="End time" value="${escapeHtml(s.end||"10:00")}" data-field="end">
+ <input class="activity" type="text" maxlength="70" placeholder="Activity name" value="${escapeHtml(s.activity||"")}" data-field="activity">
+ <button class="remove" type="button" data-remove="${s.id}" data-day="${day}">×</button>
+ </div>`;
+}
+function renderBuilder(){
+ $("dayBuilder").innerHTML=dayNames.map((day,i)=>`
+ <article class="card">
+ <div class="day-head"><div>${dayEmoji[i]} ${day}<div class="day-sub">${(draft[day]||[]).length} time slots</div></div></div>
+ <div class="slot-rows" id="rows-${i}">${(draft[day]||[]).map(s=>slotMarkup(day,s)).join("")}</div>
+ <button class="add" data-add="${day}">＋ Add a slot</button>
+ </article>`).join("");
+}
+function addSlot(day){
+ draft[day]=draft[day]||[];
+ draft[day].push({id:uid(),start:"09:00",end:"10:00",activity:""});
+ renderBuilder();
+ const row=$("rows-"+dayNames.indexOf(day)).lastElementChild;
+ row.querySelector(".activity").focus();
+}
+$("dayBuilder").addEventListener("click",e=>{
+ const add=e.target.closest("[data-add]");
+ const remove=e.target.closest("[data-remove]");
+ if(add)addSlot(add.dataset.add);
+ if(remove){
+  const day=remove.dataset.day;
+  draft[day]=draft[day].filter(s=>s.id!==remove.dataset.remove);
+  renderBuilder();
+ }
+});
+$("dayBuilder").addEventListener("input",e=>{
+ const row=e.target.closest(".slot-row");
+ if(!row)return;
+ const day=dayNames.find(d=>(draft[d]||[]).some(s=>s.id===row.dataset.slot));
+ if(!day)return;
+ const slot=draft[day].find(s=>s.id===row.dataset.slot);
+ if(slot)slot[e.target.dataset.field]=e.target.value;
+});
+function validDraft(){
+ for(const day of dayNames){
+  for(const s of draft[day]||[]){
+   if(!s.activity.trim()){
+    toast(`Add an activity for ${day}, or remove the empty slot.`);
+    return false;
+   }
+   if(s.end<=s.start){
+    toast(`Check the time range on ${day}.`);
+    return false;
+   }
+  }
+ }
+ return true;
+}
+
+/* BUTTONS */
+$("beginBtn").onclick=()=>{
+ const name=$("userName").value.trim();
+ if(!name){toast("Please enter your name first.");return}
+ userName=name;
+ saveAll();
+ beginBuilder();
+};
+$("userName").addEventListener("keydown",e=>{
+ if(e.key==="Enter")$("beginBtn").click();
+});
+$("saveRoutine").onclick=()=>{
+ if(!validDraft())return;
+ routine=JSON.parse(JSON.stringify(draft));
+ saveAll();
+ selectedDate=new Date();
+ selectedDate.setHours(0,0,0,0);
+ show("dashboardScreen");
+ renderDashboard();
+ toast("Your weekly routine is saved!");
+};
+$("builderBack").onclick=()=>show("welcomeScreen");
+$("editRoutineBtn").onclick=beginBuilder;
+
+/* DASHBOARD CALCULATIONS */
+function activitiesFor(date){
+ const idx=mondayIndex(date);
+ if(idx>5)return [];
+ return routine[dayNames[idx]]||[];
+}
+function activityId(date,slot){return `${dateKey(date)}_${slot.id}`}
+function allDatesInMonth(date){
+ const y=date.getFullYear(),m=date.getMonth();
+ const n=new Date(y,m+1,0).getDate();
+ return Array.from({length:n},(_,i)=>new Date(y,m,i+1));
+}
+function getStats(dates){
+ let total=0,done=0;
+ const active=new Set();
+ for(const d of dates){
+  for(const s of activitiesFor(d)){
+   total++;
+   if(completed[activityId(d,s)]){
+    done++;
+    active.add(dateKey(d));
+   }
+  }
+ }
+ return {total,done,active};
+}
+function setRing(id,pct){
+ $(id).style.setProperty("--progress",pct+"%");
+}
+function renderDashboard(){
+ const now=new Date();
+ $("helloTitle").textContent=`Hey, ${userName}! ✨`;
+ $("todayLabel").textContent=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+ const wk=weekDates(now);
+ const monthDates=allDatesInMonth(now);
+ const ws=getStats(wk),ms=getStats(monthDates);
+ const wp=ws.total?Math.round(ws.done/ws.total*100):0;
+ const mp=ms.total?Math.round(ms.done/ms.total*100):0;
+
+ $("weeklyPercent").textContent=wp+"%";
+ $("weeklyCount").textContent=`${ws.done} / ${ws.total}`;
+ setRing("weeklyRing",wp);
+ $("monthlyPercent").textContent=mp+"%";
+ $("monthlyCount").textContent=`${ms.done} / ${ms.total}`;
+ setRing("monthlyRing",mp);
+
+ $("monthName").textContent=now.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ $("monthDoneText").textContent=`${ms.done} / ${ms.total}`;
+ $("monthBar").style.width=mp+"%";
+ $("activeDays").textContent=ms.active.size;
+ $("routineSlots").textContent=dayNames.reduce((n,d)=>n+(routine[d]||[]).length,0);
+
+ $("weekStrip").innerHTML=wk.map((d,i)=>{
+  const stats=getStats([d]);
+  const isSel=dateKey(d)===dateKey(selectedDate);
+  return `<button class="week-day ${isSel?"active":""}" data-date="${dateKey(d)}">
+  <b>${dayShort[i]}</b><span>${d.getDate()}</span>
+  ${stats.total?'<i></i>':""}</button>`;
+ }).join("");
+ renderTasks();
+}
+function renderTasks(){
+ const tasks=activitiesFor(selectedDate);
+ $("taskDate").textContent=dateLabel(selectedDate);
+ $("taskHeading").textContent=`${selectedDate.toLocaleDateString(undefined,{weekday:"long"})}'s activities`;
+ if(!tasks.length){
+  $("taskList").innerHTML='<div class="muted">🌿 No activities planned for this day. Enjoy your rest day!</div>';
+  return;
+ }
+ $("taskList").innerHTML=[...tasks].sort((a,b)=>a.start.localeCompare(b.start)).map(s=>{
+  const id=activityId(selectedDate,s);
+  const isDone=!!completed[id];
+  return `<label class="task ${isDone?"done":""}">
+  <input type="checkbox" data-task="${id}" ${isDone?"checked":""}>
+  <span class="task-info"><b>${escapeHtml(s.activity)}</b>
+  <small>${timeLabel(s.start)} – ${timeLabel(s.end)}</small></span>
+  <span class="task-tag">${isDone?"DONE":"TO DO"}</span>
+  </label>`;
+ }).join("");
+}
+$("weekStrip").addEventListener("click",e=>{
+ const b=e.target.closest("[data-date]");
+ if(!b)return;
+ selectedDate=new Date(b.dataset.date+"T12:00:00");
+ renderDashboard();
+});
+$("taskList").addEventListener("change",e=>{
+ if(!e.target.matches("[data-task]"))return;
+ completed[e.target.dataset.task]=e.target.checked;
+ saveAll();
+ renderDashboard();
+});
+$("prevDay").onclick=()=>{
+ selectedDate.setDate(selectedDate.getDate()-1);
+ renderDashboard();
+};
+$("nextDay").onclick=()=>{
+ selectedDate.setDate(selectedDate.getDate()+1);
+ renderDashboard();
+};
+$("changeName").onclick=()=>{
+ const next=prompt("What name would you like us to use?",userName);
+ if(next&&next.trim()){
+  userName=next.trim().slice(0,32);
+  saveAll();
+  renderDashboard();
+  $("userChip").textContent="✿ "+userName;
+ }
+};
+$("resetRoutine").onclick=()=>{
+ if(confirm("Clear your weekly routine? Your saved completion history will remain.")){
+  routine=Object.fromEntries(dayNames.map(d=>[d,[]]));
+  saveAll();
+  beginBuilder();
+ }
+};
+
+/* OFFLINE SUPPORT */
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+ });
+}
+</script>
+</body>
+</html>
